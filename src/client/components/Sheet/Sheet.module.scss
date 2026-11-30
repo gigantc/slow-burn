@@ -32,11 +32,13 @@
 
   @include v.breakpoint(v.$bp-md){
     overscroll-behavior:contain;
-    inset:auto 0px 0px 0px;
+    // --keyboard-inset is set by Sheet.tsx while the iOS keyboard is up
+    inset:auto 0px var(--keyboard-inset, 0px) 0px;
     width:auto;
-    max-height:calc(100dvh - #{v.$space-xl});
+    max-height:calc(100dvh - var(--keyboard-inset, 0px) - #{v.$space-xl});
     margin:0px;
-    padding:v.$space-lg v.$space-md calc(#{v.$space-lg} + env(safe-area-inset-bottom)) v.$space-md;
+    // The home bar's safe area only matters while nothing covers it; the keyboard does
+    padding:v.$space-lg v.$space-md calc(#{v.$space-lg} + max(0px, env(safe-area-inset-bottom) - var(--keyboard-inset, 0px))) v.$space-md;
     border-radius:v.$radius-xl v.$radius-xl 0px 0px;
     animation-name:slide;
   }

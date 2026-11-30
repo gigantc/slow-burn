@@ -77,6 +77,30 @@ const Sheet = ({ open, onClose, label, returnFocusRef, children }: Props) => {
     };
   }, [open, returnFocusRef]);
 
+  // iOS doesn't resize the layout viewport for the on-screen keyboard, so a fixed bottom sheet
+  // ends up under it. The visual viewport does shrink: the gap below it is the keyboard, and the
+  // phone styles lift the panel by that much. Ignored while pinch-zoomed, which shrinks it too.
+  useEffect(() => {
+    const panel = panelRef.current;
+    const viewport = window.visualViewport;
+    if (!open || !panel || !viewport) return;
+
+    const update = () => {
+      const covered = window.innerHeight - viewport.height - viewport.offsetTop;
+      const inset = viewport.scale > 1.01 ? 0 : Math.max(0, Math.round(covered));
+      panel.style.setProperty('--keyboard-inset', `${inset}px`);
+    };
+
+    update();
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    return () => {
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+      panel.style.removeProperty('--keyboard-inset');
+    };
+  }, [open]);
+
   // Swipe down to close (phone only, where the sheet sits at the bottom). Touch events, not pointer
   // events: a pointer drag is cancelled the moment the browser starts scrolling, and only a
   // touchmove can be told to stop that. The panel follows the finger by transform; the scrim fades.
