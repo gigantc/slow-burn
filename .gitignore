@@ -6,3 +6,4 @@ data/*
 deploy/.deploy.env
 .DS_Store
 *.log
+.playwright-mcp/
