@@ -19,7 +19,7 @@ export const cookEventTypes = [
   { key: 'wrap', label: 'Wrap' },
   { key: 'unwrap', label: 'Unwrap' },
   { key: 'add_wood', label: 'Add wood' },
-  { key: 'off_pit', label: 'Off the pit' },
+  { key: 'off_pit', label: 'Done' },
   { key: 'rest', label: 'Rest' },
   { key: 'note', label: 'Note', takesNote: true },
 ] as const satisfies readonly CookEventTypeDef[];

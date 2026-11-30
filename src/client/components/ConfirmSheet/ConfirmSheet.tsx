@@ -9,6 +9,8 @@ type Props = {
   confirmLabel: string;
   /** Wording of the dismiss button; defaults to Cancel. */
   cancelLabel?: string;
+  /** Destructive by default; `primary` for a confirm that loses nothing. */
+  confirmVariant?: 'danger' | 'primary';
   onConfirm: () => void;
   onClose: () => void;
 };
@@ -19,6 +21,7 @@ const ConfirmSheet = ({
   message,
   confirmLabel,
   cancelLabel = 'Cancel',
+  confirmVariant = 'danger',
   onConfirm,
   onClose,
 }: Props) => (
@@ -31,7 +34,7 @@ const ConfirmSheet = ({
     <p className={styles.confirm}>{message}</p>
     <Button
       size="lg"
-      variant="danger"
+      variant={confirmVariant}
       onClick={onConfirm}
     >
       {confirmLabel}

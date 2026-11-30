@@ -1,7 +1,7 @@
 import type { CookEventTypeKey } from 'shared/cookEventTypes';
 import Icon from '@/components/Icon/Icon';
 import PhotoPicker from '@/components/PhotoPicker/PhotoPicker';
-import { eventIcons, eventTypeDefs } from '@/lib/cookEvents';
+import { eventDef, eventIcons, eventTypeDefs } from '@/lib/cookEvents';
 import styles from './EventGrid.module.scss';
 
 // Logged when the cook starts, or ends it: not tap buttons in the grid.
@@ -11,13 +11,13 @@ type Props = {
   /** While wrapped the Wrap slot reads Unwrap, and the other way round. */
   wrapped: boolean;
   onTap: (type: CookEventTypeKey) => void;
-  /** The terminal action: log "Off the pit" and move on to the wrap-up. */
+  /** The terminal action: log "Done" (off_pit) and move on to the wrap-up. */
   onOff: () => void;
   /** Photos picked with the Photo button. It isn't an event: it's a button among them. */
   onPhoto: (files: File[]) => void;
 };
 
-/** One button per event type from the shared data, then the accent "Off the pit" action. */
+/** One button per event type from the shared data, then the accent "Done" action. */
 const EventGrid = ({ wrapped, onTap, onOff, onPhoto }: Props) => (
   <div
     className={styles.grid}
@@ -49,7 +49,7 @@ const EventGrid = ({ wrapped, onTap, onOff, onPhoto }: Props) => (
       onClick={onOff}
     >
       <Icon name={eventIcons.off_pit} />
-      Off the pit
+      {eventDef('off_pit').label}
     </button>
   </div>
 );

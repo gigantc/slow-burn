@@ -69,6 +69,18 @@
   }
 }
 
+// Quiet action: plain text, no fill
+.text{
+  min-height:44px;
+  padding:0px;
+  color:v.$text;
+
+  &:hover:not(:disabled){
+    background-color:v.$hover;
+    color:v.$text;
+  }
+}
+
 // Primary actions: forms, sheets, anything tapped mid-cook
 .lg{
   min-height:v.$button-lg;

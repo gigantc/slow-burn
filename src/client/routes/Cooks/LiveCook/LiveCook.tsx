@@ -78,6 +78,8 @@ const LiveCook = ({ cook }: { cook: CookWithEvents }) => {
   const meatNow = latestEvent(cook.events, 'internal_temp')?.value ?? null;
   const targets = cookTargets(cook);
   const details = cookDetails(cook);
+  // Rest is when the meat comes off the pit; the cook stays live until Done
+  const resting = cook.events.some((e) => e.type === 'rest');
 
   return (
     <div className={styles.live}>
@@ -94,7 +96,7 @@ const LiveCook = ({ cook }: { cook: CookWithEvents }) => {
           label="Cooks"
           current="Live"
         />
-        <span className={styles.pill}>On the pit</span>
+        <span className={styles.pill}>{resting ? 'Resting' : 'On the pit'}</span>
         <button
           className={styles.menu}
           type="button"
@@ -135,16 +137,14 @@ const LiveCook = ({ cook }: { cook: CookWithEvents }) => {
           />
         </div>
         {hasTrend(pit, meat) && (
-          <div className={styles.chart}>
-            <TempChart
-              pit={pit}
-              meat={meat}
-              start={started}
-              end={Math.max(now, ...pit.map((r) => r.at), ...meat.map((r) => r.at))}
-              targetMeat={cook.targetInternalTempF}
-              wraps={wrapSpans(cook.events)}
-            />
-          </div>
+          <TempChart
+            pit={pit}
+            meat={meat}
+            start={started}
+            end={Math.max(now, ...pit.map((r) => r.at), ...meat.map((r) => r.at))}
+            targetMeat={cook.targetInternalTempF}
+            wraps={wrapSpans(cook.events)}
+          />
         )}
         {nextTime && <NextTime variant="strip">{nextTime.nextTimeNote}</NextTime>}
         <EventGrid

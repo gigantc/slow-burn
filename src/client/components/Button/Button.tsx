@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes } from 'react';
 import styles from './Button.module.scss';
 
 type Common = {
-  variant?: 'primary' | 'secondary' | 'danger' | 'dangerText';
+  variant?: 'primary' | 'secondary' | 'danger' | 'dangerText' | 'text';
   /** `lg` is the primary-action size (60px on phone, 52px on desktop). */
   size?: 'md' | 'lg';
   /** Spans both columns inside a form section grid. */

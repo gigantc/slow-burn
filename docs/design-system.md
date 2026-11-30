@@ -178,7 +178,7 @@ Fonts are already self-hosted: **Fraunces** (`$font-display`) and **DM Sans** (`
 ### Touch targets
 
 - Minimum 44px for anything tappable.
-- Phone primary actions (Start cook, Save cook, Save tasting, Off the pit): 60 to 64px tall.
+- Phone primary actions (Start cook, Save cook, Save tasting, Done): 60 to 64px tall.
 - Live event buttons: 92px tall phone (3 per row), 84px desktop (auto-fill, min 130px).
 - Rating stars: five separate buttons, 56 to 60px tall, the full width on phone.
 
@@ -221,7 +221,7 @@ Build these once and reuse them. Names are suggestions; check `src/client/compon
 | **LiveCookCard** | Home only. Inverse surface, "On the pit" eyebrow with pulsing dot, meat name, elapsed, pit and meat chips. Whole card is a link to the live cook. Hidden when nothing is cooking. |
 | **StatTile** | Label + tabular value. Used for Total time, Final temp, Rested, Avg pit. |
 | **TempTile** | Label, big value, "/ target" in muted, 6px progress bar (track `sunken`, fill accent / accent-soft). Pit bar = value / target; meat bar = progress from start temp to target. |
-| **EventGrid** | Buttons generated from `src/shared/cookEventTypes.ts` (still data, not code). Icon (accent stroke) over label. "Off the pit" is the accent-filled terminal action: full-width row on phone, last grid cell on desktop. |
+| **EventGrid** | Buttons generated from `src/shared/cookEventTypes.ts` (still data, not code). Icon (accent stroke) over label. "Done" (`off_pit`) is the accent-filled terminal action: full-width row on phone, last grid cell on desktop. |
 | **Timeline** | `<ol>`, newest first. Columns: time (tabular, muted), dot (color by event kind on Live), label, value. 44 to 48px rows with a hairline. |
 | **TempChart** | Inline SVG, two polylines (pit = muted, meat = accent), dashed wrap marker, dashed target line on Live, start and end time labels, legend in the caption. `role="img"` with a written summary as `aria-label`. Fluid width. Data from `pit_temp` and `internal_temp` events. |
 | **RatingInput** | Five star buttons, `aria-pressed`, lit = tint fill + accent icon. Display-only stars elsewhere stay the `Stars` component (★ characters, accent color, `aria-label="4 of 5 stars"`); on washed Lately cards they take the category color. |
@@ -241,7 +241,7 @@ Icons: inline stroke SVGs, 2px stroke, `currentColor`, `aria-hidden="true"`; ico
 | --- | --- | --- | --- |
 | Home | Sky header, greeting ("Thursday evening" + "What's on the fire?"), LiveCookCard, two big tiles (Start a cook, Log a tasting), "Lately" list, tab bar | Search in header, wide LiveCookCard, 3-column "Lately" card grid | Greeting time-of-day line is computed. |
 | New cook | Meat picker, Next time card right under it, 2x2 number fields (Weight, Target meat, Target pit, Start time), Wood, Prep, sticky Cancel / Start cook | Form left; aside with Next time + "Past pork shoulders" list | Next time and past list appear only once a meat with history is picked. |
-| Live cook | Sky, header with back + "On the pit" chip, meat + meta, big clock, Est. done, TempTiles, Next time strip, EventGrid, Off the pit, Timeline | Stat row (Elapsed, Pit, Meat), live TempChart, Next time strip, EventGrid, Timeline in a right column | |
+| Live cook | Sky, header with back + "On the pit" chip ("Resting" after Rest), meat + meta, big clock, TempTiles, TempChart, Next time strip, EventGrid, Done, Timeline | Stat row (Elapsed, Pit, Meat), live TempChart, Next time strip, EventGrid, Timeline in a right column | |
 | Wrap-up | "How'd it go?", stat row, RatingInput, Notes, Next time field, Photos, sticky Save cook | Form left, photos right, inline actions | |
 | Cook detail | Photo hero with floating back/edit, eyebrow (Cook · date), title, stars + meta, stat row, Next time card, TempChart, Notes, Timeline | Header with Edit, photo mosaic, wide chart, notes; aside with 2x2 stats, Next time, Timeline | |
 | Tasting | Category switch, photo button + Name + Maker, three category spec fields, RatingInput, three category note fields, sticky Save tasting | Big photo drop left, form right, four spec fields (adds Date), category switch in header | See per-category fields below. |
@@ -270,6 +270,8 @@ Shared: name, maker, date, photo, rating. Category fields (as data, with the cat
 - **Undesigned states** (no live cook, empty Lately, loading, sync pending/offline/error) are designed on the fly from these tokens and components, built to be easy to change.
 - **Est. done (Live cook) is out, not deferred.** Cook time can't be predicted reliably (too many variables), so the app doesn't guess.
 - **TempChart is in** (Live and Cook detail). Readings are logged occasionally, not constantly, so it hides until there are at least 2 and must read well with sparse points.
+- **Live cook chart sits right under the temps on phone too (2026-11-30).** It used to drop below the EventGrid to keep the buttons near the top. From real cooks: the chart should be visible without scrolling; scrolling to reach the buttons is fine.
+- **The terminal cook action is "Done", not "Off the pit" (2026-11-30).** Rest is when the meat comes off the pit; Done ends the cook and opens Wrap-up. The event key stays `off_pit` (label only, no migration), so past cooks show "Done" too. Total time runs start to Done, so it includes the rest.
 - **Meat chips** under the picker show staples: most cooks first, ties to the least recently cooked.
 - **Wood** does not prefill from the last cook; past woods are suggestions only.
 - **Wrap-up stat tiles** show derived values only (Total time, Rested); End time and Final temp stay editable fields.

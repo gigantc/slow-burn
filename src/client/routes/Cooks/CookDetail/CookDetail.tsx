@@ -12,9 +12,9 @@ import NextTime from '@/components/NextTime/NextTime';
 import StatTile, { StatTiles } from '@/components/StatTile/StatTile';
 import TempChart, { hasTrend } from '@/components/TempChart/TempChart';
 import UndoToast from '@/components/UndoToast/UndoToast';
-import { deleteCook, saveCook } from '@/lib/cookActions';
+import { deleteCook, resumeCook, saveCook } from '@/lib/cookActions';
 import { readings, wrapSpans } from '@/lib/cookEvents';
-import { useMeatName } from '@/lib/cookHooks';
+import { useActiveCook, useMeatName } from '@/lib/cookHooks';
 import { cookDate, cookDetails, cookTargets } from '@/lib/cookInfo';
 import { formatDuration, formatMonthDay } from '@/lib/format';
 import { averagePit, restedMs } from '@/lib/liveStats';
@@ -33,6 +33,8 @@ const CookDetail = ({ cook }: { cook: CookWithEvents }) => {
   const meatName = useMeatName(cook.meatId);
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
+  const [resuming, setResuming] = useState(false);
+  const activeCook = useActiveCook();
   const photos = useStoredPhotos('cook', cook.id);
   const [openPhoto, setOpenPhoto] = useState<string | null>(null);
 
@@ -58,6 +60,8 @@ const CookDetail = ({ cook }: { cook: CookWithEvents }) => {
   const pit = toPoints(cook, 'pit_temp');
   const meat = toPoints(cook, 'internal_temp');
   const charted = cook.startedAt && cook.endedAt && hasTrend(pit, meat);
+  // Only a cook that was live in the app can go back on, and never alongside another live one
+  const canResume = cook.source === 'app' && cook.startedAt !== null && !activeCook;
 
   // Rating happens after the meal, so it saves straight from here (with an Undo).
   const { toast, rate, undo, close } = useRating(cook.rating, (rating) =>
@@ -135,6 +139,14 @@ const CookDetail = ({ cook }: { cook: CookWithEvents }) => {
           </PhotoPicker>
         )}
         <div className={styles.actions}>
+          {canResume && (
+            <Button
+              variant="text"
+              onClick={() => setResuming(true)}
+            >
+              Resume cook
+            </Button>
+          )}
           <Button
             variant="dangerText"
             onClick={() => setConfirming(true)}
@@ -182,6 +194,16 @@ const CookDetail = ({ cook }: { cook: CookWithEvents }) => {
           deleteCook(cook.id);
           navigate('/cooks', { replace: true });
         }}
+      />
+      {/* Same route: once the end is cleared, CookPage renders the live screen */}
+      <ConfirmSheet
+        open={resuming}
+        title="Resume this cook?"
+        message="It goes back on the live screen. The end time is cleared; tap Done to finish it again."
+        confirmLabel="Resume cook"
+        confirmVariant="primary"
+        onClose={() => setResuming(false)}
+        onConfirm={() => resumeCook(cook.id)}
       />
     </div>
   );

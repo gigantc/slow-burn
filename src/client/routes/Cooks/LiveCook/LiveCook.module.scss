@@ -1,6 +1,6 @@
 //////////////////////////////////////
 // Live cook
-// Phone: header row (back, pill, menu), meat and meta, the clock, temps, event grid, timeline,
+// Phone: header row (back, pill, menu), meat and meta, the clock, temps, chart, event grid, timeline,
 // on the phone sky. Desktop: breadcrumb header, a main column (stats, chart, note, events) and
 // the timeline in a card on the right.
 
@@ -135,11 +135,6 @@
     min-width:0px;
 
     @include v.breakpoint(v.$bp-md){ flex:none; }
-  }
-
-  // After the events on phone, so the buttons stay near the top
-  .chart{
-    @include v.breakpoint(v.$bp-md){ order:1; }
   }
 
   .stats{

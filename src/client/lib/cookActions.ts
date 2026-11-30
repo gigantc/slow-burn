@@ -103,6 +103,29 @@ export const saveCook = (input: CookInput): CookWithEvents => {
   return cook;
 };
 
+/**
+ * Put a finished cook back on the pit: clear its end and remove its Done events. Done has to go,
+ * or the next Done wouldn't log (markOffPit logs it once). Wrap-up fields are kept to prefill.
+ */
+export const resumeCook = (id: string) => {
+  const cook = findCook(id);
+  if (!cook) return;
+
+  const done = cook.events.filter((event) => event.type === 'off_pit');
+  const { id: _id, events, ...fields } = cook;
+  const body = { ...fields, endedAt: null, updatedAt: new Date().toISOString() };
+  commit({
+    upserts: [{ ...cook, ...body, events: events.filter((event) => event.type !== 'off_pit') }],
+    ops: [
+      ...done.map((event) => ({
+        method: 'DELETE' as const,
+        path: `/cooks/${id}/events/${event.id}`,
+      })),
+      { method: 'PUT', path: `/cooks/${id}`, body },
+    ],
+  });
+};
+
 export const deleteCook = (id: string) => {
   commit({ removals: [id], ops: [{ method: 'DELETE', path: `/cooks/${id}` }] });
 };
@@ -141,7 +164,7 @@ export const addEvent = (cookId: string, input: EventInput): CookEvent => {
   return event;
 };
 
-/** Log "Off the pit" once: a cook that already has one (backed out of Wrap-up) isn't logged again. */
+/** Log "Done" (off_pit) once: a cook that already has one (backed out of Wrap-up) isn't logged again. */
 export const markOffPit = (cookId: string) => {
   const cook = findCook(cookId);
   if (cook?.events.some((event) => event.type === 'off_pit')) return;
