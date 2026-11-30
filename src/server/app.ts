@@ -26,6 +26,9 @@ export const buildApp = async () => {
   await app.register(secureSession, {
     key: Buffer.from(config.sessionKey, 'hex'),
     cookieName: config.sessionCookie,
+    // The plugin rejects sessions older than `expiry` (default 24h) no matter what the
+    // cookie's maxAge says, so the two must match.
+    expiry: config.sessionMaxAgeSeconds,
     cookie: {
       path: '/',
       httpOnly: true,
